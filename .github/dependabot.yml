@@ -1,34 +1,18 @@
 version: 2
-# Routine updates stay within the current major. Security updates can still
-# propose a major upgrade, which the merge workflow leaves for human review.
+# A zero limit disables version updates. Security updates use a separate limit.
 updates:
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
-    allow:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
-    groups:
-      actions:
-        patterns: ["*"]
+    open-pull-requests-limit: 0
 
   - package-ecosystem: npm
     directory: "/web"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 3
-    allow:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    open-pull-requests-limit: 0
     groups:
-      react:
-        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
-      eslint:
-        patterns: ["eslint", "@eslint/*", "typescript-eslint", "@typescript-eslint/*", "eslint-plugin-*"]
-      web:
-        patterns: ["*"]
       react-security:
         applies-to: security-updates
         patterns:
@@ -44,13 +28,8 @@ updates:
     directories: ["/functions", "/functions/*"]
     schedule:
       interval: weekly
-    open-pull-requests-limit: 1
-    allow:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    open-pull-requests-limit: 0
     groups:
-      functions:
-        patterns: ["*"]
       functions-security:
         applies-to: security-updates
         patterns: ["*"]
@@ -59,23 +38,8 @@ updates:
     directory: "/android/Fyre"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 2
-    allow:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    open-pull-requests-limit: 0
     groups:
-      # Keep AGP, the Gradle wrapper and Kotlin plugins together. Library
-      # updates can then pass independently of a toolchain migration.
-      android-toolchain:
-        patterns:
-          - "gradle-wrapper"
-          - "com.android.*"
-          - "com.android.tools.build:*"
-          - "org.jetbrains.kotlin:*"
-          - "org.jetbrains.kotlin.*"
-          - "org.gradle.toolchains.*"
-      android-libraries:
-        patterns: ["*"]
       android-security:
         applies-to: security-updates
         patterns: ["*"]
