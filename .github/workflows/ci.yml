@@ -111,7 +111,31 @@ jobs:
           cache-provider: basic
 
       - name: Run unit tests, lint and release build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
+        shell: bash
+        run: |
+          log_file="$(mktemp)"
+          trap 'rm -f "$log_file"' EXIT
+          gradle_args=(--no-daemon --console=plain testDebugUnitTest lintDebug assembleRelease)
+          refresh=()
+
+          for delay in 30 90; do
+            if ./gradlew "${refresh[@]}" "${gradle_args[@]}" 2>&1 | tee "$log_file"; then
+              exit 0
+            else
+              status=$?
+            fi
+
+            # Gradle caches missing artifacts. Recheck the repositories on retry.
+            if ! grep -Fq 'could not resolve plugin artifact' "$log_file"; then
+              exit "$status"
+            fi
+
+            echo "::warning::Gradle could not resolve a plugin artifact. Retrying in ${delay}s."
+            sleep "$delay"
+            refresh=(--refresh-dependencies)
+          done
+
+          ./gradlew "${refresh[@]}" "${gradle_args[@]}"
 
   ios:
     name: iOS
